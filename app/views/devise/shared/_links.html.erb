@@ -34,7 +34,7 @@
           <%# link_to の method: :post は rails-ujs 用で、Turbo では効かず GET になってしまう。
               button_to で本物の POST フォームにする。
               Google の画面（別ドメイン）へ移動するので、Turbo の fetch ではなく通常の送信にする（turbo: false） %>
-          <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false } do %>
+          <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, form: { data: { turbo: false } } do %>
             <%= image_tag("btn_google_signin_light_focus_web.png", alt: "Google でログイン") %>
           <% end %>
         <% end %>
