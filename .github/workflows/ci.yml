@@ -83,7 +83,6 @@ jobs:
         run: |
           yarn build
           yarn build:css
-          bin/rails tailwindcss:build
       - name: DB を準備
         run: bin/rails db:create db:schema:load
       - name: RSpec

@@ -27,8 +27,7 @@
     <!-- OGPの記入 -->
     <%= display_meta_tags(default_meta_tags) %>
 
-    <!-- Tailwindの記述 -->
-    <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
+    <!-- Tailwind（yarn build:css で作った app/assets/builds/application.css） -->
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   </head>
 
