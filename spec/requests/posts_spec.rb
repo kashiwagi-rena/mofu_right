@@ -107,11 +107,25 @@ RSpec.describe "Posts", type: :request do
       expect(response).to redirect_to posts_path
     end
 
-    it "他人の投稿は編集・更新・削除できない" do
-      expect { get edit_post_path(others_post) }.to raise_error(ActiveRecord::RecordNotFound)
-      expect { patch post_path(others_post), params: { post: { name: "のっとり" } } }.to raise_error(ActiveRecord::RecordNotFound)
-      expect { delete post_path(others_post) }.to raise_error(ActiveRecord::RecordNotFound)
-      expect(others_post.reload.name).to eq "たま"
+    # sign_in のログイン状態は「最初のリクエスト」で Cookie に保存される。
+    # 1 つのテストで例外が出るリクエストを続けると、2 回目以降は未ログイン扱いになるので、1 テスト 1 リクエストにする。
+    context "他人の投稿" do
+      it "編集画面を開けない" do
+        expect { get edit_post_path(others_post) }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it "更新できない" do
+        expect {
+          patch post_path(others_post), params: { post: { name: "のっとり" } }
+        }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(others_post.reload.name).to eq "たま"
+      end
+
+      it "削除できない" do
+        others_post
+        expect { delete post_path(others_post) }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(Post.exists?(others_post.id)).to be true
+      end
     end
   end
 
