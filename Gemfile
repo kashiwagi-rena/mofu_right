@@ -51,11 +51,23 @@ group :development, :test do
   gem "debug", platforms: %i[ mri mingw x64_mingw ]
   #でバッカー
   gem 'pry-byebug'
+  # テスト（RSpec / FactoryBot）
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+end
+
+group :test do
+  # ブラウザ操作のテスト（system spec）
+  gem "capybara"
 end
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # セキュリティの静的解析・脆弱性のある gem の検出（CI で実行）
+  gem "brakeman", require: false
+  gem "bundler-audit", require: false
 
   # Add speed badges [https://github.com/MiniProfiler/rack-mini-profiler]
   # gem "rack-mini-profiler"
