@@ -34,6 +34,8 @@
   </head>
 
   <body>
+    <%# ページ遷移・フォーム送信中のローディング画面（React: app/javascript/components/LoadingScreen.jsx） %>
+    <%= react_component "LoadingScreen", { pawImage: image_path("nikukyu.jpg") } %>
     <%= render 'shared/header' %>
     <%= render 'shared/flash_message' %>
     <%= yield %>
