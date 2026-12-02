@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # 【一時的な仕組み】Gemfile を変えたとき、Gemfile.lock を更新してブランチにコミットし直す。
+  # 作業環境（Claude）から rubygems.org に繋がらないための回避策。
+  # 手元で bundle install できるなら不要なので、アップグレードが一段落したら削除する。
+  lockfile:
+    if: github.ref_name != 'develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ruby/setup-ruby@v1
+      - name: Gemfile.lock を更新
+        run: bundle lock
+      - name: 変わっていればコミット
+        run: |
+          if git diff --quiet Gemfile.lock; then
+            echo "Gemfile.lock に変更なし"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Gemfile.lock
+          git commit -m "Gemfile.lock を更新（CI による自動コミット）"
+          git push
+
+  test:
+    needs: lockfile
+    # lockfile ジョブが develop でスキップされてもテストは動かす
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/mofu_right_test
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # lockfile ジョブが Gemfile.lock をコミットした場合も、その最新版でテストする
+          ref: ${{ github.ref_name }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - name: JS / CSS をビルド（レイアウトが読み込むため、ないとテストが落ちる）
+        run: |
+          yarn build
+          yarn build:css
+          bin/rails tailwindcss:build
+      - name: DB を準備
+        run: bin/rails db:create db:schema:load
+      - name: RSpec
+        run: bundle exec rspec
+
+  security:
+    needs: lockfile
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      # 今は Rails 自体が古く、必ず指摘が出る。
+      # アップグレードが終わるまでは「見える化」が目的なので、失敗してもビルドは止めない。
+      - name: Brakeman（コードの脆弱性チェック）
+        continue-on-error: true
+        run: bundle exec brakeman --no-pager
+      - name: bundler-audit（脆弱性のある gem のチェック）
+        continue-on-error: true
+        run: bundle exec bundle-audit check --update
