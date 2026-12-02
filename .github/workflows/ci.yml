@@ -60,6 +60,12 @@ jobs:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/mofu_right_test
       CI: true
+      # 起動時に CarrierWave が S3 の設定を作るため、値だけは必要。
+      # テストでは S3 にも Rekognition にも繋がない（spec/support でスタブしている）のでダミーでよい。
+      # ※ 本物のキーをここに書いてはいけない（リポジトリは公開されている）
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      AWS_S3_BUCKET_NAME: dummy-bucket
     steps:
       - uses: actions/checkout@v4
         with:
