@@ -6,7 +6,8 @@ module.exports = {
   content: [
     './public/*.html',
     './app/helpers/**/*.rb',
-    './app/javascript/**/*.js',
+    // React コンポーネント（.jsx）の中のクラス名も拾う。漏れるとそのクラスの CSS が作られない
+    './app/javascript/**/*.{js,jsx}',
     './app/views/**/*.{erb,haml,html,slim}',
   ],
   theme: {
