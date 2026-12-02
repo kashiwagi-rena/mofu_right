@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  # ヘルスチェック用。kamal-proxy がここに定期的にアクセスし、200 が返ればアプリが動いていると判断する。
+  # （Rails 7.1 以降の rails/health#show と同じ役割。DB には触らない）
+  get "up" => proc { [200, { "Content-Type" => "text/plain" }, ["OK"]] }, as: :rails_health_check
+
   devise_for :users, controllers: {
     omniauth_callbacks: "users/omniauth_callbacks"
   }
