@@ -21,6 +21,18 @@ RSpec.describe "Posts", type: :request do
     end
 
     # X（Twitter）のカードに投稿画像を出すための OGP。SPA にしない理由そのもの。
+    it "X のシェアリンクは、投稿名に & や # があっても壊れない" do
+      tricky = create(:post, name: "た&ま#1")
+      get post_path(tricky)
+
+      href = Nokogiri::HTML(response.body).at('a[href^="https://twitter.com/share"]')["href"]
+      params = URI.decode_www_form(URI(href).query).to_h
+
+      expect(params["text"]).to include "「た&ま#1」は正義"
+      expect(params["hashtags"]).to eq "もふは正義,もふもふ"
+      expect(params.keys).to contain_exactly("url", "text", "hashtags")
+    end
+
     it "og:image と twitter:image に投稿画像の URL が入る" do
       get post_path(post_record)
       html = Nokogiri::HTML(response.body)
@@ -66,19 +78,22 @@ RSpec.describe "Posts", type: :request do
         expect { post posts_path, params: params }.not_to change(Post, :count)
       end
 
-      # 不具合: 失敗時に render :new を 200 で返している。
-      # Turbo はフォーム送信の結果が 200 だと画面を更新しないので、ブラウザではエラーが表示されない。
+      it "動物でも人間でもないときは、そのことを表示する" do
+        stub_rekognition_labels("Car")
+        post posts_path, params: params
+        expect(response.body).to include "ﾓﾌｼﾞｬﾅｲ"
+      end
+
+      # Turbo はフォーム送信の結果が 200 だと画面を更新しない。失敗は 422 で返す必要がある。
       it "失敗したときは 422 を返す" do
-        pending "失敗時の render に status: :unprocessable_entity がない"
         params[:post][:name] = ""
         post posts_path, params: params
         expect(response).to have_http_status(:unprocessable_entity)
       end
     end
 
-    # 不具合: before_action :authenticate_user! に :create が入っていない
     it "ログインしていなければログイン画面へ" do
-      pending "PostsController の before_action に :create が抜けている（今は 500 エラー）"
+      expect { post posts_path, params: params }.not_to change(Post, :count)
       post posts_path, params: params
       expect(response).to redirect_to new_user_session_path
     end

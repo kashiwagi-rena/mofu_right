@@ -1,4 +1,4 @@
-<dev class="font-yomogi text-center text-red-900">
+<div class="font-yomogi text-center text-red-900">
   <h2 class="text-2xl lg:text-3xl m-3 lg:m-5"><%= t('.sign_in') %></h2>
 
   <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
@@ -20,9 +20,10 @@
     <% end %>
 
     <div class="actions">
-      <%= button_to t(".sign_in"), new_session_path(resource_name), method: :get, class: "btn btn-outline btn-secondary mt-3 lg:mt-4" %>
+      <%# フォームの中に button_to（＝別の form）を置くと入れ子フォームになるので、f.submit にする %>
+      <%= f.submit t(".sign_in"), class: "btn btn-outline btn-secondary mt-3 lg:mt-4" %>
     </div>
   <% end %>
 
   <%= render "devise/shared/links" %>
-</dev>
+</div>

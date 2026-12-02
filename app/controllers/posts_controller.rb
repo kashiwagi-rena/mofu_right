@@ -1,5 +1,5 @@
 class PostsController < ApplicationController
-  before_action :authenticate_user!, only: [:new, :destroy, :edit, :update, :destroy]
+  before_action :authenticate_user!, only: %i[new create edit update destroy greats]
   #AWS Rekognition
   require 'aws-sdk-rekognition'
 
@@ -35,23 +35,23 @@ class PostsController < ApplicationController
         #binding.pry
         if response.labels.any? { |label| label.name.downcase.include?('person') }
           @post.destroy
-          flash[:alert] = '投稿が失敗しました。人間が写っています。'
-          render :new
+          flash.now[:alert] = '投稿が失敗しました。人間が写っています。'
+          render :new, status: :unprocessable_entity
         elsif ['animal', 'cat', 'dog', 'pet'].any? { |word| response.labels.any? { |label| label.name.downcase.include?(word) } }
-          redirect_to post_path(@post)
           flash[:alert] = 'もふもふの投稿が成功しました！'
+          redirect_to post_path(@post)
         else
           @post.destroy
-          render :new
-          flash[:alert] = 'ﾓﾌｼﾞｬﾅｲ・・・'
+          flash.now[:alert] = 'ﾓﾌｼﾞｬﾅｲ・・・'
+          render :new, status: :unprocessable_entity
         end
       else
-        flash[:alert] = '投稿が失敗しました。画像を選択してください。'
-        render :new
+        flash.now[:alert] = '投稿が失敗しました。画像を選択してください。'
+        render :new, status: :unprocessable_entity
       end
     else
-      render :new
-      flash[:alert] = '投稿が失敗しました。タイトルと本文、写真は必須です。'
+      flash.now[:alert] = '投稿が失敗しました。タイトルと本文、写真は必須です。'
+      render :new, status: :unprocessable_entity
     end
   end
   
@@ -76,15 +76,15 @@ class PostsController < ApplicationController
       redirect_to @post
     else
       flash.now[:danger] = t('defaults.message.not_updated', item: @post.name)
-      render :edit
+      render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
     @post = current_user.posts.find(params[:id])
     @post.destroy!
-    redirect_to posts_path
     flash[:success] = t('defaults.message.deleted', item: @post.name)
+    redirect_to posts_path
   end
 
   private

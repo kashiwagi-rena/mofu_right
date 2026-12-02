@@ -23,7 +23,6 @@ RSpec.describe "Greats", type: :request do
   end
 
   it "ログインしていなければいいねできない" do
-    pending "GreatsController にログインチェックがない（今は 500 エラー）"
     post greats_path(post_id: post_record.id)
     expect(response).to redirect_to new_user_session_path
   end

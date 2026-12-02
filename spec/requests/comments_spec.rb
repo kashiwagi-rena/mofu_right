@@ -22,7 +22,6 @@ RSpec.describe "Comments", type: :request do
   end
 
   it "ログインしていなければコメントできない" do
-    pending "CommentsController にログインチェックがない（今は 500 エラー）"
     post post_comments_path(post_record), params: { comment: { body: "にゃー" } }
     expect(response).to redirect_to new_user_session_path
   end
