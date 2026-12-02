@@ -22,7 +22,6 @@ RSpec.describe "Google ログイン", type: :request do
   # セキュリティ: GET でログインを開始できると、他人に勝手にログインさせる攻撃
   # （ログイン CSRF, CVE-2015-9284）ができてしまう。omniauth-rails_csrf_protection は POST しか守らない。
   it "GET ではログインを開始できない" do
-    pending "config/initializers/omniauth.rb で GET を許可している"
     get user_google_oauth2_omniauth_authorize_path
     expect(response).to have_http_status(:not_found)
   end
