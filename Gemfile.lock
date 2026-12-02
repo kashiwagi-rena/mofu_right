@@ -116,7 +116,6 @@ GEM
       ssrf_filter (~> 1.0)
     coderay (1.1.3)
     concurrent-ruby (1.2.2)
-    connection_pool (2.4.0)
     crass (1.0.6)
     cssbundling-rails (1.1.2)
       railties (>= 6.0.0)
@@ -307,10 +306,6 @@ GEM
       actionpack
       activesupport
       railties
-    redis (5.0.6)
-      redis-client (>= 0.9.0)
-    redis-client (0.14.1)
-      connection_pool
     regexp_parser (2.13.4)
     reline (0.3.3)
       io-console (~> 0.5)
@@ -406,7 +401,6 @@ DEPENDENCIES
   rails (~> 7.0.4, >= 7.0.4.2)
   rails-i18n (~> 7.0.0)
   rambulance
-  redis (~> 5.0)
   rspec-rails
   sprockets-rails
   stimulus-rails
