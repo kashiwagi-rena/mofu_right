@@ -1,12 +1,14 @@
 class CommentsController < ApplicationController
+  before_action :authenticate_user!
+
   def create
     comment = current_user.comments.build(comment_params)
     if comment.save
-      redirect_to post_path(comment.post)
       flash[:alert] = t('defaults.message.created')
-    else
       redirect_to post_path(comment.post)
+    else
       flash[:alert] = t('defaults.message.not_created')
+      redirect_to post_path(comment.post)
     end
   end
 

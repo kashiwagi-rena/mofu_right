@@ -1,25 +1,25 @@
-<dev class="flex justify-center items-center">
-  <dev class="container mx-auto font-yomogi">
+<div class="flex justify-center items-center">
+  <div class="container mx-auto font-yomogi">
 
-    <dev class="relative">
+    <div class="relative">
   <% if controller_name != 'sessions' %>
     <%= form_tag(new_session_path(resource_name), method: :get) do %>
       <%= submit_tag t(".sign_in"), class: "btn btn-outline btn-secondary mt-3 lg:mt-4" %>
     <% end %>
   <% end %>
-</dev>
+</div>
 
-    <dev  class="relative">
+    <div  class="relative">
       <%- if devise_mapping.registerable? && controller_name != 'registrations' %>
         <%= link_to t(".sign_up"), new_registration_path(resource_name), class: "btn btn-outline btn-info mt-3 lg:mt-4" %>
       <% end %>
-    </dev>
+    </div>
 
-    <dev class="relative">
+    <div class="relative">
       <%- if devise_mapping.recoverable? && controller_name != 'passwords' && controller_name != 'registrations' %>
         <%= button_to t(".forgot_your_password"), new_password_path(resource_name), method: :get, class: "btn btn-outline btn-accent  mt-3 lg:mt-4" %>
       <% end %>
-    </dev>
+    </div>
 
       <%- if devise_mapping.confirmable? && controller_name != 'confirmations' %>
         <%= link_to t('.didn_t_receive_confirmation_instructions'), new_confirmation_path(resource_name) %>
@@ -29,13 +29,15 @@
         <%= link_to t('.didn_t_receive_unlock_instructions'), new_unlock_path(resource_name) %>
       <% end %>
 
-      <dev class="flex justify-center m-3 lg:m-5">
+      <div class="flex justify-center m-3 lg:m-5">
         <%- if devise_mapping.omniauthable? %>
-          <%= link_to user_google_oauth2_omniauth_authorize_path,  method: :post do %>
-            <%= image_tag("btn_google_signin_light_focus_web.png") %>
+          <%# link_to の method: :post は rails-ujs 用で、Turbo では効かず GET になってしまう。
+              button_to で本物の POST フォームにする。
+              Google の画面（別ドメイン）へ移動するので、Turbo の fetch ではなく通常の送信にする（turbo: false） %>
+          <%= button_to user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: false } do %>
+            <%= image_tag("btn_google_signin_light_focus_web.png", alt: "Google でログイン") %>
           <% end %>
         <% end %>
-      </dev>
-    </dev>
-  </dev>
-</dev>
+      </div>
+    </div>
+  </div>
