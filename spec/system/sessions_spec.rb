@@ -7,7 +7,7 @@ RSpec.describe "ログイン・ログアウト", type: :system do
     visit new_user_session_path
     fill_in "user[email]", with: "neko@example.com"
     fill_in "user[password]", with: "password"
-    click_button "ログイン", exact: true
+    click_button I18n.t("devise.sessions.new.sign_in")
 
     expect(page).to have_current_path posts_path
     expect(page).to have_button "ログアウト"
