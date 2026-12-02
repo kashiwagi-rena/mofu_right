@@ -10,6 +10,9 @@
 /config/master.key
 /config/credentials/*.key
 
+# Ignore Kamal secrets（値は入っていないが、イメージに入れる必要もない）
+/.kamal/secrets*
+
 # Ignore all environment files.
 /.env*
 !/.env.example

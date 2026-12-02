@@ -116,3 +116,33 @@ jobs:
       - name: bundler-audit（脆弱性のある gem のチェック）
         continue-on-error: true
         run: bundle exec bundle-audit check --update
+
+  # Kamal の設定ファイル（config/deploy.yml・.kamal/secrets）が正しく読めるかの確認。
+  # 値はすべてダミー。サーバーには接続しない。
+  kamal-config:
+    runs-on: ubuntu-24.04
+    env:
+      DEPLOY_SERVER_IP: 192.0.2.10
+      APP_HOST: example.com
+      AWS_S3_BUCKET_NAME: dummy-bucket
+      KAMAL_REGISTRY_PASSWORD: dummy
+      SECRET_KEY_BASE: dummy
+      POSTGRES_PASSWORD: dummy
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      GOOGLE_CLIENT_ID: dummy
+      GOOGLE_CLIENT_SECRET: dummy
+      CLOUDFLARE_ORIGIN_CERT: dummy
+      CLOUDFLARE_ORIGIN_KEY: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: gem install kamal -v "~> 2.10" --no-document
+      - name: kamal config
+        run: kamal config
+      - name: DATABASE_URL が組み立てられているか
+        run: |
+          kamal secrets print | grep -q '^DATABASE_URL=postgres://mofu_right:dummy@mofu-right-db:5432/mofu_right_production$' \
+            && echo "DATABASE_URL OK"

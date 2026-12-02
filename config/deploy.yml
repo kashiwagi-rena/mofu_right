@@ -1,0 +1,71 @@
+# Kamal（Rails 8 標準のデプロイツール）の設定。
+# 手順は docs/DEPLOY.md を参照。
+#
+# サーバーの IP やドメインは、このファイルに直接書かず環境変数から読む
+# （GitHub Actions の Variables に登録する）。
+#   DEPLOY_SERVER_IP : Lightsail の固定 IP
+#   APP_HOST         : 公開するドメイン（例: mofu-right.com）
+
+service: mofu-right
+
+# GitHub Container Registry（ghcr.io）に置くイメージ名
+image: kashiwagi-rena/mofu_right
+
+servers:
+  web:
+    - <%= ENV.fetch("DEPLOY_SERVER_IP") %>
+
+# Lightsail の Ubuntu の初期ユーザー。Docker は起動スクリプトで入れておく（docs/DEPLOY.md）
+ssh:
+  user: ubuntu
+
+registry:
+  server: ghcr.io
+  username: kashiwagi-rena
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+
+# kamal-proxy: 443 番で HTTPS を受けて、アプリ（3000 番）に転送する。
+# 証明書は Cloudflare の Origin CA 証明書（Cloudflare ⇔ サーバー間の暗号化用）。
+proxy:
+  host: <%= ENV.fetch("APP_HOST") %>
+  app_port: 3000
+  ssl:
+    certificate_pem: CLOUDFLARE_ORIGIN_CERT
+    private_key_pem: CLOUDFLARE_ORIGIN_KEY
+  healthcheck:
+    path: /up
+
+env:
+  clear:
+    RAILS_LOG_TO_STDOUT: "1"
+    RAILS_SERVE_STATIC_FILES: "1"
+    # メモリ 1GB のサーバーなので、スレッド数を控えめにする
+    RAILS_MAX_THREADS: "3"
+    AWS_S3_BUCKET_NAME: <%= ENV.fetch("AWS_S3_BUCKET_NAME") %>
+  secret:
+    - SECRET_KEY_BASE
+    - DATABASE_URL
+    - AWS_ACCESS_KEY_ID
+    - AWS_SECRET_ACCESS_KEY
+    - GOOGLE_CLIENT_ID
+    - GOOGLE_CLIENT_SECRET
+
+# PostgreSQL も同じサーバーの Docker で動かす（一番安い構成）
+accessories:
+  db:
+    image: postgres:16
+    host: <%= ENV.fetch("DEPLOY_SERVER_IP") %>
+    # 127.0.0.1 にだけ公開する。0.0.0.0 にすると DB がインターネットに公開されてしまう
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: mofu_right
+        POSTGRES_DB: mofu_right_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
