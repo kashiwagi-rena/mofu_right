@@ -7,3 +7,57 @@
 .font-yomogi {
   font-family: 'Yomogi', cursive;
 }
+
+/* ---------- 肉球が歩くアニメーション（PawTrail.jsx） ---------- */
+.paw-trail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  pointer-events: none; /* 下にあるボタンやリンクのクリックを邪魔しない */
+}
+.paw-trail--left  { left: 0; }
+.paw-trail--right { right: 0; }
+
+.paw-trail__step {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  animation-name: paw-step;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+@keyframes paw-step {
+  0%   { opacity: 0; transform: rotate(var(--paw-rotate)) scale(0.6); }
+  6%   { opacity: 1; transform: rotate(var(--paw-rotate)) scale(1); }
+  45%  { opacity: 1; transform: rotate(var(--paw-rotate)) scale(1); }
+  65%  { opacity: 0; transform: rotate(var(--paw-rotate)) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--paw-rotate)) scale(1); }
+}
+
+/* ---------- ローディング画面（LoadingScreen.jsx） ---------- */
+.loading-screen__paw {
+  width: 48px;
+  height: 48px;
+  animation: paw-bounce 0.9s ease-in-out infinite both;
+}
+
+@keyframes paw-bounce {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-16px); }
+}
+
+/* OS で「視差効果を減らす」を設定している人には動きを止める（酔いやすい人への配慮） */
+@media (prefers-reduced-motion: reduce) {
+  .paw-trail__step {
+    animation: none;
+    opacity: 0.6;
+    transform: rotate(var(--paw-rotate));
+  }
+  .loading-screen__paw {
+    animation: none;
+  }
+}
