@@ -87,6 +87,15 @@ jobs:
         run: bin/rails db:create db:schema:load
       - name: RSpec
         run: bundle exec rspec
+      # Dockerfile と同じ手順で、本番モードで起動・ビルドできることを確かめる。
+      # （gem を消したのに設定が残っている、などは本番モードでないと気づけない）
+      - name: 本番モードで起動・アセットのビルド
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE: DUMMY
+        run: |
+          bin/rails runner 'puts "boot ok: cable adapter = #{ActionCable.server.config.cable[:adapter]}"'
+          bin/rails assets:precompile
 
   security:
     needs: lockfile

@@ -1,3 +1,8 @@
+# Action Cable（WebSocket でリアルタイムに画面を更新する仕組み）の設定。
+#
+# このアプリは Action Cable を使っていない（turbo_stream_from や broadcast がない）ので、
+# 本番でも Redis を使わず async（1 つのプロセスの中だけで完結する方式）にしている。
+# 将来リアルタイム更新を使うときは、Rails 8 に上げたあと solid_cable（DB を使う方式）を検討する。
 development:
   adapter: async
 
@@ -5,6 +10,4 @@ test:
   adapter: test
 
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
-  channel_prefix: mofu_right_production
+  adapter: async
