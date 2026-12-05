@@ -1,0 +1,7 @@
+# ローカル開発用の秘密の値。このファイルを .dev.vars にコピーして値を入れる。
+# .dev.vars は .gitignore 済み。絶対にコミットしないこと。
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# rekognition:DetectLabels だけを許可した IAM ユーザーのキー
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
