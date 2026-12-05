@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: cupcake --default;
+}
+
+@theme {
+  --font-yomogi: "Yomogi", cursive;
+}

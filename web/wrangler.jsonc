@@ -1,0 +1,42 @@
+// Cloudflare Workers の設定。
+// ※ ここに秘密の値（API キー・OAuth の client secret など）を書いてはいけない。
+//    秘密の値は `npx wrangler secret put 名前` で登録する（ローカル開発は .dev.vars）。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mofu-right",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // React（SPA）のビルド結果を配信する。
+  // /api/* は Worker（Hono）に、それ以外で該当ファイルがないものは index.html を返す。
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/up"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mofu-right",
+      // `npx wrangler d1 create mofu-right` で作成後、表示された ID に置き換える
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+
+  // 必要な秘密の値の「名前」だけを書く（値は書かない）。型生成とローカル開発の警告に使われる
+  "secrets": {
+    "required": [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY"
+    ]
+  },
+
+  "vars": {
+    "AWS_REGION": "ap-northeast-1"
+  }
+}

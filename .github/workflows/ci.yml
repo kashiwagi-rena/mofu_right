@@ -97,6 +97,39 @@ jobs:
           bin/rails runner 'puts "boot ok: cable adapter = #{ActionCable.server.config.cable[:adapter]}"'
           bin/rails assets:precompile
 
+  # 移行先（web/：Hono + React + Cloudflare Workers）のチェック。
+  # 本物の Cloudflare には接続しない（D1 もローカルの Miniflare で動く）
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: wrangler の型定義が最新か（wrangler.jsonc を変えたら npm run cf-typegen が必要）
+        run: |
+          npm run cf-typegen
+          git diff --exit-code src/worker/worker-configuration.d.ts
+      - name: スキーマとマイグレーションがずれていないか
+        run: |
+          npx drizzle-kit generate --name ci-check
+          if [ -n "$(git status --porcelain drizzle)" ]; then
+            echo "schema.ts の変更に対応するマイグレーションがありません。npm run db:generate を実行してください"
+            git status --porcelain drizzle
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: 本番用の依存パッケージに脆弱性がないか
+        run: npm audit --omit=dev --audit-level=high
+
   security:
     needs: lockfile
     if: ${{ !failure() && !cancelled() }}
